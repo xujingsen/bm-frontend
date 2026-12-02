@@ -1,0 +1,10 @@
+
+  VITE v5.4.21  ready in 2482 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: http://192.168.196.1:5173/
+  ➜  Network: http://192.168.254.1:5173/
+  ➜  Network: http://10.11.103.138:5173/
+14:43:05 [vite] page reload src/router/index.js
+14:43:05 [vite] page reload src/router/index.js
+14:43:08 [vite] hmr update /src/layouts/AppLayout.vue
