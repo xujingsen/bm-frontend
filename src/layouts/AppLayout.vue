@@ -27,10 +27,10 @@ function logout() {
     <header class="topbar">
       <div class="topbar-inner">
         <router-link to="/" class="brand">
-          <span class="brand-mark">招</span>
+          <span class="brand-mark">西</span>
           <span class="brand-copy">
-            <strong>招生报名管理</strong>
-            <small>ADMISSION RECORDS</small>
+            <strong>西点科技招生报名系统</strong>
+            <small>WESTPOINT TECH ADMISSION</small>
           </span>
         </router-link>
 

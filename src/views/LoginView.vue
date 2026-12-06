@@ -42,8 +42,8 @@ async function submit() {
     <section class="identity-panel">
       <div class="identity-content">
         <div class="login-brand">
-          <span class="login-brand-mark">招</span>
-          <span>招生报名管理</span>
+          <span class="login-brand-mark">西</span>
+          <span>西点科技招生报名系统</span>
         </div>
         <div class="identity-title">
           <span>ADMISSION</span>
