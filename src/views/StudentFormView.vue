@@ -23,10 +23,12 @@ const initialForm = () => ({
 const form = reactive(initialForm())
 
 const idCardValidator = (_, value, callback) => {
-  if (!value || /^([0-9]{15}|[0-9]{17}[0-9Xx])$/.test(value)) {
+  if (!value) {
+    callback()
+  } else if (/^[0-9]{17}[0-9Xx]$/.test(value)) {
     callback()
   } else {
-    callback(new Error('请输入正确的15位或18位身份证号'))
+    callback(new Error('请输入正确的18位身份证号'))
   }
 }
 
@@ -49,11 +51,11 @@ const rules = {
     { max: 255, message: '不能超过255个字符', trigger: 'blur' }
   ],
   candidateType: [{ required: true, message: '请选择考生类型', trigger: 'change' }],
-  candidateNumber: [
-    { required: true, message: '请输入考生号', trigger: 'blur' },
-    { max: 20, message: '考生号不能超过20个字符', trigger: 'blur' }
+  candidateNumber: [{ max: 20, message: '考生号不能超过20个字符', trigger: 'blur' }],
+  idCard: [
+    { required: true, message: '请输入身份证号', trigger: 'blur' },
+    { validator: idCardValidator, trigger: 'blur' }
   ],
-  idCard: [{ validator: idCardValidator, trigger: 'blur' }],
   tel: [
     { required: true, message: '请输入联系方式', trigger: 'blur' },
     { validator: telValidator, trigger: 'blur' }
@@ -136,7 +138,7 @@ function dateTimeText(value) {
       <section class="public-hero">
         <div class="hero-copy">
           <span class="hero-kicker">WESTPOINT TECH · ADMISSION</span>
-          <h1>欢迎报考<em>西点科技</em></h1>
+          <h1>欢迎报名<em>西点科技</em></h1>
           <p>请如实填写考生资料，完成提交后，系统将自动记录本次报名时间。</p>
           <div class="hero-points">
             <span>
@@ -149,7 +151,7 @@ function dateTimeText(value) {
             </span>
             <span>
               <el-icon><Check /></el-icon>
-              考生号唯一验证
+              身份证唯一验证
             </span>
           </div>
         </div>
@@ -210,7 +212,7 @@ function dateTimeText(value) {
                   <el-input
                     v-model.trim="form.idCard"
                     maxlength="18"
-                    placeholder="选填，15位或18位身份证号"
+                    placeholder="请输入18位身份证号"
                   />
                 </el-form-item>
 
@@ -255,7 +257,7 @@ function dateTimeText(value) {
                   <el-input
                     v-model.trim="form.candidateNumber"
                     maxlength="20"
-                    placeholder="请输入考生号"
+                    placeholder="选填，请输入考生号"
                   />
                 </el-form-item>
 
@@ -317,7 +319,7 @@ function dateTimeText(value) {
             <ol>
               <li>
                 <span>1</span>
-                <p>带 <b>*</b> 的字段为必填项，身份证号可以选填。</p>
+                <p>带 <b>*</b> 的字段为必填项，考生号可以选填。</p>
               </li>
               <li>
                 <span>2</span>
@@ -325,7 +327,7 @@ function dateTimeText(value) {
               </li>
               <li>
                 <span>3</span>
-                <p>同一个考生号只能报名一次，请勿重复提交。</p>
+                <p>同一个身份证号只能报名一次，请勿重复提交。</p>
               </li>
             </ol>
           </section>

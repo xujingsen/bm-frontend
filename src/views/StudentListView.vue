@@ -328,7 +328,11 @@ onMounted(loadData)
         scrollbar-always-on
         stripe
       >
-        <el-table-column label="编号" prop="id" width="76" fixed />
+        <el-table-column label="编号" width="76" fixed>
+          <template #default="{ $index }">
+            {{ (page.current - 1) * page.size + $index + 1 }}
+          </template>
+        </el-table-column>
         <el-table-column label="姓名" prop="name" min-width="100" show-overflow-tooltip />
         <el-table-column label="性别" width="72">
           <template #default="{ row }">{{ genderText(row.gender) }}</template>
