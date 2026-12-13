@@ -138,7 +138,7 @@ function dateTimeText(value) {
       <section class="public-hero">
         <div class="hero-copy">
           <span class="hero-kicker">WESTPOINT TECH · ADMISSION</span>
-          <h1>欢迎报名<em>西点科技</em></h1>
+          <h1>欢迎报名<em>西西点科技</em></h1>
           <p>请如实填写考生资料，完成提交后，系统将自动记录本次报名时间。</p>
           <div class="hero-points">
             <span>
