@@ -1,5 +1,5 @@
 <script setup>
-import { reactive, ref } from 'vue'
+import { reactive, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Check, RefreshLeft } from '@element-plus/icons-vue'
 import { createStudent } from '../api/students'
@@ -12,8 +12,8 @@ const initialForm = () => ({
   gender: null,
   sourceLocation: '',
   candidateType: '',
-  candidateNumber: '',
-  idCard: '',
+  verificationType: '',
+  verificationNumber: '',
   tel: '',
   school: '',
   major: '',
@@ -22,14 +22,20 @@ const initialForm = () => ({
 
 const form = reactive(initialForm())
 
-const idCardValidator = (_, value, callback) => {
-  if (!value) {
-    callback()
-  } else if (/^[0-9]{17}[0-9Xx]$/.test(value)) {
-    callback()
-  } else {
-    callback(new Error('请输入正确的18位身份证号'))
+const verificationValidator = (_, value, callback) => {
+  if (!form.verificationType) {
+    callback(new Error('请选择身份证号或考生号'))
+    return
   }
+  if (!value) {
+    callback(new Error(form.verificationType === 'ID_CARD' ? '请输入身份证号' : '请输入考生号'))
+    return
+  }
+  if (form.verificationType === 'ID_CARD' && !/^[0-9]{17}[0-9Xx]$/.test(value)) {
+    callback(new Error('请输入正确的18位身份证号'))
+    return
+  }
+  callback()
 }
 
 const telValidator = (_, value, callback) => {
@@ -51,10 +57,10 @@ const rules = {
     { max: 255, message: '不能超过255个字符', trigger: 'blur' }
   ],
   candidateType: [{ required: true, message: '请选择考生类型', trigger: 'change' }],
-  candidateNumber: [{ max: 20, message: '考生号不能超过20个字符', trigger: 'blur' }],
-  idCard: [
-    { required: true, message: '请输入身份证号', trigger: 'blur' },
-    { validator: idCardValidator, trigger: 'blur' }
+  verificationNumber: [
+    { required: true, message: '请选择验证方式并输入号码', trigger: 'blur' },
+    { validator: verificationValidator, trigger: 'blur' },
+    { max: 20, message: '验证号码不能超过20个字符', trigger: 'blur' }
   ],
   tel: [
     { required: true, message: '请输入联系方式', trigger: 'blur' },
@@ -71,6 +77,14 @@ const rules = {
   remark: [{ max: 50, message: '推荐老师不能超过50个字符', trigger: 'blur' }]
 }
 
+watch(
+  () => form.verificationType,
+  () => {
+    form.verificationNumber = ''
+    formRef.value?.clearValidate('verificationNumber')
+  }
+)
+
 async function submit() {
   const valid = await formRef.value.validate().catch(() => false)
   if (!valid) {
@@ -84,10 +98,14 @@ async function submit() {
 
   submitting.value = true
   try {
+    const verificationNumber = form.verificationNumber.trim()
     const result = await createStudent({
       ...form,
-      candidateNumber: form.candidateNumber.trim(),
-      idCard: form.idCard.trim().toUpperCase()
+      verificationNumber: form.verificationType === 'ID_CARD'
+        ? verificationNumber.toUpperCase()
+        : verificationNumber,
+      candidateNumber: form.verificationType === 'CANDIDATE_NUMBER' ? verificationNumber : '',
+      idCard: form.verificationType === 'ID_CARD' ? verificationNumber.toUpperCase() : ''
     })
     ElMessage.success('报名信息提交成功')
     await ElMessageBox.alert(
@@ -138,7 +156,7 @@ function dateTimeText(value) {
       <section class="public-hero">
         <div class="hero-copy">
           <span class="hero-kicker">WESTPOINT TECH · ADMISSION</span>
-          <h1>欢迎报名<em>西西点科技</em></h1>
+          <h1>欢迎报名<em>西点科技</em></h1>
           <p>请如实填写考生资料，完成提交后，系统将自动记录本次报名时间。</p>
           <div class="hero-points">
             <span>
@@ -151,7 +169,7 @@ function dateTimeText(value) {
             </span>
             <span>
               <el-icon><Check /></el-icon>
-              身份证唯一验证
+              号码唯一验证
             </span>
           </div>
         </div>
@@ -208,15 +226,31 @@ function dateTimeText(value) {
                   </el-radio-group>
                 </el-form-item>
 
-                <el-form-item label="身份证号" prop="idCard">
-                  <el-input
-                    v-model.trim="form.idCard"
-                    maxlength="18"
-                    placeholder="请输入18位身份证号"
-                  />
+                <el-form-item class="span-2 verification-item" label="身份验证" prop="verificationNumber">
+                  <div class="verification-control" :class="{ 'is-empty': !form.verificationType }">
+                    <el-select
+                      v-model="form.verificationType"
+                      class="verification-type-select"
+                      placeholder="请选择验证类型"
+                    >
+                      <el-option label="身份证号" value="ID_CARD" />
+                      <el-option label="考生号" value="CANDIDATE_NUMBER" />
+                    </el-select>
+                    <el-input
+                      v-model.trim="form.verificationNumber"
+                      class="verification-number-input"
+                      :disabled="!form.verificationType"
+                      :maxlength="form.verificationType === 'ID_CARD' ? 18 : 20"
+                      :placeholder="form.verificationType === 'ID_CARD'
+                        ? '请输入18位身份证号'
+                        : form.verificationType === 'CANDIDATE_NUMBER'
+                          ? '请输入考生号'
+                          : '请先选择身份证号或考生号'"
+                    />
+                  </div>
                 </el-form-item>
 
-                <el-form-item label="联系方式" prop="tel">
+                <el-form-item class="span-2" label="联系方式" prop="tel">
                   <el-input
                     v-model.trim="form.tel"
                     maxlength="20"
@@ -231,7 +265,7 @@ function dateTimeText(value) {
                 <span>02</span>
                 <div>
                   <strong>报考信息</strong>
-                  <small>填写生源、考生号及报考意向</small>
+                  <small>填写生源及报考意向</small>
                 </div>
               </div>
 
@@ -251,14 +285,6 @@ function dateTimeText(value) {
                     <el-option label="单招" value="单招" />
                     <el-option label="对口" value="对口" />
                   </el-select>
-                </el-form-item>
-
-                <el-form-item label="考生号" prop="candidateNumber">
-                  <el-input
-                    v-model.trim="form.candidateNumber"
-                    maxlength="20"
-                    placeholder="选填，请输入考生号"
-                  />
                 </el-form-item>
 
                 <el-form-item label="报考学校" prop="school">
@@ -319,15 +345,15 @@ function dateTimeText(value) {
             <ol>
               <li>
                 <span>1</span>
-                <p>带 <b>*</b> 的字段为必填项，考生号可以选填。</p>
+                <p>带 <b>*</b> 的字段为必填项；身份验证需选择类型并填写号码。</p>
               </li>
               <li>
                 <span>2</span>
-                <p>请仔细核对姓名、考生号、联系方式等关键信息。</p>
+                <p>选择身份证号时须填写18位号码，请仔细核对姓名和联系方式。</p>
               </li>
               <li>
                 <span>3</span>
-                <p>同一个身份证号只能报名一次，请勿重复提交。</p>
+                <p>填写的验证号码只能报名一次，请勿重复提交。</p>
               </li>
             </ol>
           </section>
@@ -762,6 +788,38 @@ function dateTimeText(value) {
   gap: 10px;
 }
 
+.verification-control {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+}
+
+.verification-type-select,
+.verification-number-input {
+  width: 100%;
+}
+
+:deep(.verification-type-select .el-select__wrapper) {
+  position: relative;
+  z-index: 1;
+  border-radius: 10px 0 0 10px;
+}
+
+:deep(.verification-number-input .el-input__wrapper) {
+  margin-left: -1px;
+  border-radius: 0 10px 10px 0;
+}
+
+:deep(.verification-number-input .el-input__wrapper.is-disabled) {
+  background: #f1f5f3;
+}
+
+:deep(.verification-number-input.is-focus .el-input__wrapper),
+:deep(.verification-type-select .el-select__wrapper.is-focused) {
+  position: relative;
+  z-index: 2;
+}
+
 .form-note {
   margin-top: 14px;
   padding: 14px 16px;
@@ -1154,6 +1212,10 @@ function dateTimeText(value) {
 
   .form-grid {
     grid-template-columns: 1fr;
+  }
+
+  .verification-control {
+    grid-template-columns: 150px minmax(0, 1fr);
   }
 
   .span-2 {
